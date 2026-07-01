@@ -447,7 +447,7 @@ ul,ol{list-style:none}
   </div>
 </div>
 
-<script src="course-data.js"></script>
+<script src="course-data.js?v=20260701-33-restructure"></script>
 <script>
 /* ============ 状态 ============ */
 const STATE = {
@@ -845,6 +845,193 @@ document.getElementById('recBtn').addEventListener('click',()=>{renderRec();docu
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('recModal').classList.remove('show');if(e.key==='ArrowLeft'&&STATE.nodeIdx>0){STATE.nodeIdx--;renderAll();}if(e.key==='ArrowRight'){const ch=DATA.chapters[STATE.chapterIdx];if(STATE.nodeIdx<ch.nodes.length-1){STATE.nodeIdx++;renderAll();}}});
 
 /* ============ 启动 ============ */
+
+
+/* ============ 3.3 restructure renderer overrides ============ */
+(function(){
+  if(window.__RENDER33_READY__) return;
+  window.__RENDER33_READY__ = true;
+  const T = {
+    core:'\u6838\u5fc3', app:'\u5e94\u7528', pre:'\u524d\u7f6e', teaching:'\u8bb2\u89e3\u4e2d', mastered:'\u5df2\u638c\u63e1', wobble:'\u4e0d\u7a33\u5b9a', review:'\u9700\u590d\u4e60',
+    normal:'\u5e38\u89c4', points:'\u77e5\u8bc6\u8282\u70b9', goal:'\u5b66\u4e60\u76ee\u6807', concept:'\u5206\u6bb5\u8bb2\u89e3', eq:'\u89c4\u8303\u65b9\u7a0b\u5f0f', conclusion:'\u5173\u952e\u7ed3\u8bba', example:'\u5178\u578b\u4f8b\u9898', pitfall:'\u5b66\u751f\u6613\u9519\u70b9', probe:'\u8bfe\u5802\u8ffd\u95ee', detail:'\u77e5\u8bc6\u8282\u70b9\u8be6\u89e3',
+    diagrams:'\u5faa\u73af\u56fe\u793a', compare:'\u5bf9\u7167\u8868', practice:'\u8bfe\u540e\u7ec3\u4e60', source:'\u539f\u6587\u5bf9\u7167', tools:'\u5907\u8bfe\u5de5\u5177', verified:'\u539f\u6587\u6458\u5f55\u5df2\u6838\u9a8c', pending:'\u5f85\u6821\u5bf9', sourcePos:'\u6765\u6e90\u4f4d\u7f6e', excerpt:'\u539f\u6587\u6458\u5f55',
+    basics:'\u57fa\u7840\u77e5\u8bc6', props:'\u6027\u8d28', uses:'\u7528\u9014/\u610f\u4e49', quiz:'\u5373\u65f6\u9898', correct:'\u56de\u7b54\u6b63\u786e\uff01', wrong:'\u56de\u7b54\u9519\u8bef\u3002\u6b63\u786e\u7b54\u6848\uff1a', remember:'\u8bb0\u4f4f\u8fd9\u4e2a', tryIt:'\u5c0f\u8bd5\u4e00\u4e0b', sourceList:'\u53c2\u8003\u8d44\u6599'
+  };
+  const style = document.createElement('style');
+  style.id = 'restructure33Styles';
+  style.textContent = `
+    .stage{width:100%;max-width:100%;padding-bottom:120px;min-width:0;overflow-x:hidden}.source-badge{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:800;white-space:nowrap}.source-badge.ok{background:rgba(29,126,83,.12);color:var(--ok)}.source-badge.pending{background:rgba(185,113,37,.14);color:var(--wobble)}
+    .diagram-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0;max-width:100%}.diagram-card{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:14px;overflow:hidden}.diagram-card h3{margin:0 0 10px;font-size:.95rem;color:var(--ink)}.diagram-note{margin:10px 0 0;color:var(--ink-muted);font-size:.78rem;line-height:1.65}.diagram-flow{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:8px 2px 12px}.diagram-node{min-width:126px;max-width:160px;min-height:58px;border:1px solid color-mix(in srgb,var(--navy) 28%,var(--line));border-radius:8px;background:linear-gradient(180deg,#fff,var(--paper));display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:.78rem;line-height:1.35;color:var(--ink)}.diagram-arrow{display:flex;align-items:center;color:var(--copper-deep);font-weight:900}.diagram-flow.cycle .diagram-arrow:last-of-type::after{content:'\\21ba';font-size:1.05rem}.diagram-flow.path .diagram-arrow:last-of-type::after{content:''}
+    .compare-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto}.compare-table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.compare-table th,.compare-table td{padding:10px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.8rem;line-height:1.55}.compare-table th{background:var(--paper);font-weight:800;color:var(--ink)}.compare-table tr:last-child td{border-bottom:0}.compare-table th:last-child,.compare-table td:last-child{border-right:0}
+    .practice-group{border:1px solid var(--line);border-radius:8px;background:var(--card);margin:10px 0;overflow:hidden}.practice-group summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;display:flex;align-items:center;justify-content:space-between}.practice-group summary::-webkit-details-marker{display:none}.practice-group summary:after{content:'+';font-family:var(--font-mono);font-size:1rem;color:var(--copper-deep)}.practice-group[open] summary:after{content:'-'} .practice-inner{padding:0 14px 14px}.practice-desc{margin:0 0 10px;color:var(--ink-muted);font-size:.82rem;line-height:1.65}
+    .source-ref .quote{white-space:normal}.source-ref .src{gap:7px}.src-status{margin-left:auto}.student-mainline{margin:8px 0;padding:9px 12px;background:var(--paper);border-radius:8px;border-left:3px solid var(--navy)}.student-mainline .main-label{font-size:.72rem;color:var(--ink-faint);font-weight:700;margin-bottom:4px}.kp-card .kp-dim{min-width:0}.section .lead p{margin:0 0 8px}.section .lead p:last-child{margin-bottom:0}
+    @media (max-width:900px){.diagram-grid{grid-template-columns:minmax(0,1fr)}.stage{padding-bottom:150px}.compare-table{min-width:680px}.diagram-node{min-width:118px}}
+  `;
+  document.head.appendChild(style);
+
+  function visibleChain(n){ return (n.chain||[]).filter(k => !(k && k.id && /^kp-33-/.test(k.id))); }
+  function paras(text){ return String(text||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>`<p>${s}</p>`).join(''); }
+  function stLabel(st){ return {ok:T.mastered,wobble:T.wobble,review:T.review}[st] || ''; }
+  function typeLabel(type){ return {core:T.core,app:T.app,pre:T.pre}[type] || ''; }
+  function dotClass(type){ return type==='core'?'core':(type==='app'?'typ-app':'pre'); }
+  function section(title, body, cls=''){ return `<div class="section ${cls}"><div class="section-title"><span class="si"></span>${title}</div>${body}</div>`; }
+  function sourceState(n){ const refs=n.sourceRefs||[]; if(!refs.length) return {ok:false,label:T.pending}; return refs.every(r=>r.verified===true) ? {ok:true,label:T.verified} : {ok:false,label:T.pending}; }
+  function badge(ok,label){ return `<span class="source-badge ${ok?'ok':'pending'}">${label}</span>`; }
+  function renderFlow(d){
+    const nodes = d.nodes || [];
+    const parts = [];
+    nodes.forEach((node,i)=>{ parts.push(`<div class="diagram-node">${node}</div>`); if(i<nodes.length-1) parts.push('<div class="diagram-arrow">&#8594;</div>'); });
+    if(d.type==='cycle' && nodes.length) parts.push('<div class="diagram-arrow"></div>');
+    return `<div class="diagram-flow ${d.type==='path'?'path':'cycle'}">${parts.join('')}</div>`;
+  }
+  function renderDiagrams(n){
+    if(!n.diagrams || !n.diagrams.length) return '';
+    return section(T.diagrams, `<div class="diagram-grid">${n.diagrams.map(d=>`<div class="diagram-card"><h3>${d.title}</h3>${renderFlow(d)}${d.note?`<p class="diagram-note">${d.note}</p>`:''}</div>`).join('')}</div>`);
+  }
+  function renderCompareTable(n){
+    const ct = n.compareTable;
+    if(!ct || !ct.headers || !ct.rows) return '';
+    const head = `<tr>${ct.headers.map(h=>`<th>${h}</th>`).join('')}</tr>`;
+    const rows = ct.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+    return section(T.compare, `<div class="compare-wrap"><table class="compare-table"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`);
+  }
+  function quizHtml(list){
+    if(!list || !list.length) return '';
+    return `<div class="kp-quiz">${list.map((q,qi)=>`<div class="qq" data-answer="${q.answer}"><div class="qq-text">${qi+1}. ${q.q}</div>${q.img?`<div class="qq-img"><img src="${q.img}" alt=""></div>`:''}<div class="qq-opts">${q.opts.map(o=>{const letter=o.charAt(0); const txt=o.substring(2); return `<div class="qq-opt" data-correct="${letter===q.answer}" data-letter="${letter}"><span class="qo-letter">${letter}</span><span class="qo-text">${txt}</span></div>`;}).join('')}</div><div class="qq-feedback"><div class="qf-result"></div><div class="qf-steps">${(q.steps||[]).map((s,i)=>`<div class="qf-step"><span class="qfs-num">${i+1}</span><span class="qfs-text">${s}</span></div>`).join('')}</div></div></div>`).join('')}</div>`;
+  }
+  function bindQuiz(root){
+    root.querySelectorAll('.kp-quiz .qq-opt').forEach(o=>o.addEventListener('click',function(){
+      if(this.classList.contains('revealed')) return;
+      const correct = this.dataset.correct === 'true';
+      const qq = this.closest('.qq');
+      const opts = qq.querySelectorAll('.qq-opt');
+      opts.forEach(x=>{ x.classList.add('revealed'); if(x.dataset.correct==='true') x.classList.add('correct'); });
+      if(!correct) this.classList.add('wrong');
+      const fb = qq.querySelector('.qq-feedback');
+      fb.classList.add('show');
+      const result = fb.querySelector('.qf-result');
+      result.innerHTML = correct ? '\u2713 ' + T.correct : '\u2717 ' + T.wrong + '<b>' + qq.dataset.answer + '</b>';
+      result.className = 'qf-result ' + (correct ? 'correct' : 'wrong');
+    }));
+  }
+  function renderPracticeGroups(n){
+    if(!n.practiceGroups || !n.practiceGroups.length) return '';
+    const groups = n.practiceGroups.map(g=>`<details class="practice-group"><summary><span>${g.title}</span><span>${(g.quiz||[]).length} ${T.quiz}</span></summary><div class="practice-inner">${g.desc?`<p class="practice-desc">${g.desc}</p>`:''}${quizHtml(g.quiz)}</div></details>`).join('');
+    return section(T.practice, groups);
+  }
+  function renderKnowledgeCards(n){
+    const chain = visibleChain(n).filter(k=>k && k.basics);
+    if(!chain.length) return '';
+    const cards = chain.map((kp,idx)=>{
+      let propHtml = '';
+      if(kp.properties){
+        if(typeof kp.properties === 'string') propHtml = `<p>${kp.properties}</p>`;
+        else {
+          propHtml = '<div class="kp-prop">';
+          if(kp.properties.physical) propHtml += `<div class="kpp-block"><b>\u7269\u7406\u6027\u8d28</b><p>${kp.properties.physical}</p></div>`;
+          if(kp.properties.chemical){
+            if(Array.isArray(kp.properties.chemical)) propHtml += `<div class="kpp-block"><b>\u5316\u5b66\u6027\u8d28</b><ul>${kp.properties.chemical.map(li=>`<li>${li}</li>`).join('')}</ul></div>`;
+            else propHtml += `<div class="kpp-block"><b>\u5316\u5b66\u6027\u8d28</b><p>${kp.properties.chemical}</p></div>`;
+          }
+          propHtml += '</div>';
+        }
+      }
+      const eqHtml = kp.equations && kp.equations.length ? `<div class="kp-eqs">${kp.equations.map(e=>`<div class="ke-item"><span class="equation">${e.eq}</span>${e.note?`<span class="ken">${e.note}</span>`:''}</div>`).join('')}</div>` : '';
+      return `<div class="kp-card" id="kp-${kp.id||idx}"><div class="kp-head"><span class="kp-num">${idx+1}</span><span class="kp-ttl">${kp.t}</span><span class="kp-type ${dotClass(kp.type)}">${typeLabel(kp.type)}</span></div><div class="kp-body">${kp.basics?`<div class="kp-dim"><div class="kpd-label">${T.basics}</div><div class="kpd-content">${paras(kp.basics)}</div></div>`:''}${propHtml?`<div class="kp-dim"><div class="kpd-label">${T.props}</div><div class="kpd-content">${propHtml}</div></div>`:''}${eqHtml?`<div class="kp-dim"><div class="kpd-label">${T.eq}</div><div class="kpd-content">${eqHtml}</div></div>`:''}${kp.uses?`<div class="kp-dim"><div class="kpd-label">${T.uses}</div><div class="kpd-content"><p>${kp.uses}</p></div></div>`:''}${kp.quiz&&kp.quiz.length?`<div class="kp-dim"><div class="kpd-label">${T.quiz}</div><div class="kpd-content">${quizHtml(kp.quiz)}</div></div>`:''}</div></div>`;
+    }).join('');
+    return section(T.detail, `<div class="kp-grid">${cards}</div>`);
+  }
+
+  renderChain = function(){
+    const ch = DATA.chapters[STATE.chapterIdx];
+    const panel = document.getElementById('chainPanel');
+    let html = `<div class="chain-head"><span class="book-tag">${ch.book}</span><h2>${ch.title}</h2><div class="summary">${ch.summary}</div></div><div class="chain-list">`;
+    ch.nodes.forEach((n,i)=>{
+      const st = STATE.mastery[n.id];
+      const cls = i===STATE.nodeIdx ? 'active' : (st || '');
+      const tagTxt = i===STATE.nodeIdx ? T.teaching : (st ? stLabel(st) : `${n.lessons} / ${n.core?T.core:T.normal}`);
+      html += `<div class="node ${cls}" data-ni="${i}"><div class="bullet">${i+1}</div><div class="info"><div class="ttl">${n.title}</div><div class="tag">${tagTxt}</div></div></div>`;
+      if(i===STATE.nodeIdx){ html += `<div class="node-sub">${visibleChain(n).map(c=>`<div class="sub-item ${dotClass(c.type)}" data-anchor="${c.id||''}"><span class="si-dot"></span>${c.t}</div>`).join('')}</div>`; }
+    });
+    panel.innerHTML = html + '</div>';
+    panel.querySelectorAll('.node').forEach(b=>b.addEventListener('click',()=>{ STATE.nodeIdx = +b.dataset.ni; renderAll(); }));
+    panel.querySelectorAll('.sub-item[data-anchor]').forEach(si=>{ si.style.cursor='pointer'; si.addEventListener('click',()=>{ const target=document.getElementById('kp-'+si.dataset.anchor); if(target){ target.scrollIntoView({behavior:'smooth',block:'start'}); target.classList.add('kp-highlight'); setTimeout(()=>target.classList.remove('kp-highlight'),2000); } }); });
+  };
+
+  renderStage = function(){
+    const ch = DATA.chapters[STATE.chapterIdx];
+    const n = ch.nodes[STATE.nodeIdx];
+    const stage = document.getElementById('stage');
+    const chain = visibleChain(n);
+    const src = sourceState(n);
+    let html = `<div class="breadcrumb"><b>${ch.book}</b><span class="sep">/</span><span>${ch.title}</span><span class="sep">/</span><b>${n.title}</b></div><div class="lecture-head"><span class="num">${n.id}</span><h1>${n.title}</h1><div class="sub">${n.goal || n.summary || n.concept}</div></div><div class="lecture-meta"><span class="meta-chip ${n.core?'core':'time'}">${n.core?T.core:T.normal}</span><span class="meta-chip time">${n.lessons}</span><span class="meta-chip time">${chain.length} ${T.points}</span></div>`;
+    if(n.goal){ html += section(T.goal, `<p class="lead">${n.goal}</p>`); }
+    html += section(T.concept, `<div class="lead">${paras(n.concept)}</div>`);
+    html += renderDiagrams(n);
+    if(n.equations && n.equations.length){
+      html += section(`${T.eq} ${badge(src.ok,src.label)}`, `<div class="kcard"><h3>${T.eq}</h3><div class="chembox">${n.equations.map(eq=>`<div class="chemrow"><span class="ck">${eq.label||''}</span><span class="cv"><div class="equation">${eq.eq}</div>${eq.note?`<div class="cn">${eq.note}</div>`:''}</span></div>`).join('')}</div></div>`);
+    }
+    html += renderCompareTable(n);
+    if(n.conclusion) html += section(T.conclusion, `<div class="conclusion">${paras(n.conclusion)}</div>`);
+    if(n.example){
+      const ex = n.example;
+      html += section(T.example, `<div class="example"><div class="ex-head"><span class="badge">${T.example}</span><span class="q">${ex.q}</span></div><div class="ex-body"><div class="opts">${ex.opts.map(o=>{const letter=o.charAt(0);return `<div class="opt" data-correct="${letter===ex.answer}" data-letter="${letter}"><span class="oc">${letter}</span><span>${o.substring(2)}</span></div>`;}).join('')}</div><div class="steps" id="exSteps">${(ex.steps||[]).map((s,i)=>`<div class="step"><div class="sn">${i+1}</div><div class="st">${s}</div></div>`).join('')}</div><div style="margin-top:10px;font-size:.8rem;color:var(--ink-faint)">${T.wrong}<b style="color:var(--ok);font-family:var(--font-mono);font-size:.95rem">${ex.answer}</b></div></div></div>`);
+    }
+    if(n.pitfalls && n.pitfalls.length) html += section(T.pitfall, n.pitfalls.map(p=>`<div class="pitfall"><div class="pi">!</div><div class="pt"><div class="h">${p.h}</div><div class="d">${p.d}</div></div></div>`).join(''));
+    if(n.probes && n.probes.length) html += section(T.probe, n.probes.map(p=>`<div class="probe"><div class="pq">${p.q}</div><div class="hint">${p.h}</div></div>`).join(''));
+    html += renderKnowledgeCards(n);
+    html += renderPracticeGroups(n);
+    stage.innerHTML = html;
+    stage.querySelectorAll('.example .opt').forEach(o=>o.addEventListener('click',function(){ const correct=this.dataset.correct==='true'; const opts=this.parentElement.querySelectorAll('.opt'); opts.forEach(x=>x.classList.add('revealed')); if(correct){ this.classList.add('correct'); } else { this.classList.add('wrong'); opts.forEach(x=>{ if(x.dataset.correct==='true') x.classList.add('correct'); }); } const steps=document.getElementById('exSteps'); if(steps) steps.classList.add('show'); }));
+    stage.querySelectorAll('.probe').forEach(p=>p.addEventListener('click',()=>p.classList.toggle('open')));
+    bindQuiz(stage);
+  };
+
+  renderAside = function(){
+    const ch = DATA.chapters[STATE.chapterIdx];
+    const n = ch.nodes[STATE.nodeIdx];
+    const aside = document.getElementById('asidePanel');
+    let html = `<div class="aside-tabs"><button class="${STATE.asideTab==='source'?'active':''}" data-at="source">${T.source}</button><button class="${STATE.asideTab==='tools'?'active':''}" data-at="tools">${T.tools}</button></div>`;
+    if(STATE.asideTab==='source'){
+      html += `<div class="pace-bar"><span class="pc">${n.lessons}</span><div class="pbar"><i style="width:42%"></i></div><span class="pc">${visibleChain(n).length} ${T.points}</span></div>`;
+      const refs = n.sourceRefs && n.sourceRefs.length ? n.sourceRefs : (n.source||[]).map(s=>({kind:T.sourceList,title:s,loc:T.pending,quote:T.pending,verified:false}));
+      refs.forEach((r,i)=>{ html += `<div class="source-ref"><div class="src">${r.kind||T.sourceList}<span class="src-status">${badge(!!r.verified,r.verified?T.verified:T.pending)}</span></div><div class="ttl">${r.title||''}</div><div class="quote"><b>${T.sourcePos}:</b> ${r.loc||T.pending}<br><b>${T.excerpt}:</b> ${r.quote||T.pending}</div></div>`; });
+      const st = STATE.mastery[n.id]||'';
+      html += `<div class="mastery"><h4>${T.points}</h4><div class="mastery-opts"><button class="mopt ${st==='ok'?'on':''}" data-st="ok">${T.mastered}</button><button class="mopt ${st==='wobble'?'on':''}" data-st="wobble">${T.wobble}</button><button class="mopt ${st==='review'?'on':''}" data-st="review">${T.review}</button></div></div>`;
+    } else {
+      html += `<div class="tool-card"><h4>${T.points}</h4>${visibleChain(n).map((c,i)=>`<div class="li"><span class="mk">${i+1}.</span>${c.t}<span style="color:var(--ink-faint);margin-left:auto;font-size:.72rem">${typeLabel(c.type)}</span></div>`).join('')}</div>`;
+      html += `<div class="tool-card"><h4>${T.tools}</h4><div class="li"><span class="mk">-</span>${n.goal||n.concept}</div></div>`;
+    }
+    aside.innerHTML = html;
+    aside.querySelectorAll('.aside-tabs button').forEach(b=>b.addEventListener('click',()=>{STATE.asideTab=b.dataset.at;renderAside();}));
+    aside.querySelectorAll('.mopt').forEach(b=>b.addEventListener('click',()=>{ const n0=DATA.chapters[STATE.chapterIdx].nodes[STATE.nodeIdx]; STATE.mastery[n0.id]=b.dataset.st; renderChain(); renderAside(); }));
+  };
+
+  renderStudent = function(){
+    const ch = DATA.chapters[STATE.chapterIdx];
+    const n = ch.nodes[STATE.nodeIdx];
+    const sv = document.getElementById('studentView');
+    const main = (n.equations||[]).filter(eq => eq.studentKey || eq.kind==='mainline' || /\u4e3b\u7ebf|\u4ef7\u6001|\u5faa\u73af/.test((eq.label||'')+(eq.note||'')));
+    const eqs = main.length ? main : (n.equations||[]).slice(0,4);
+    let html = `<div class="sv-head"><div class="kicker">${n.id} / ${ch.title}</div><h1>${n.title}</h1><div class="desc">${n.goal || n.summary || n.concept}</div></div>`;
+    if(!n.goal) html += `<div class="sv-section"><h2><span class="sn">1</span>${T.concept}</h2><div class="sv-card"><p>${n.concept}</p></div></div>`;
+    if(eqs.length){ html += `<div class="sv-section"><h2><span class="sn">${n.goal?1:2}</span>${T.eq}</h2><div class="sv-card">${eqs.map(eq=>`<div class="student-mainline"><div class="main-label">${eq.label||T.eq}</div><div class="equation" style="font-size:1rem">${eq.eq}</div>${eq.note?`<div style="font-size:.74rem;color:var(--ink-faint);margin-top:3px">${eq.note}</div>`:''}</div>`).join('')}</div></div>`; }
+    if(n.conclusion) html += `<div class="sv-section"><h2><span class="sn">${n.goal?2:3}</span>${T.conclusion}</h2><div class="sv-key"><div class="lbl">${T.remember}</div>${paras(n.conclusion)}</div></div>`;
+    if(n.example){ const ex=n.example; html += `<div class="sv-section"><h2><span class="sn">${n.goal?3:4}</span>${T.tryIt}</h2><div class="sv-quiz" id="svQuiz"><div class="ql">${T.quiz}</div><div class="qq">${ex.q}</div><div class="opts">${ex.opts.map(o=>{const letter=o.charAt(0);return `<div class="opt" data-correct="${letter===ex.answer}"><span class="oc">${letter}</span><span>${o.substring(2)}</span></div>`;}).join('')}</div><div class="fb" id="svFb"></div></div></div>`; }
+    sv.innerHTML = html;
+    if(n.example){ sv.querySelectorAll('#svQuiz .opt').forEach(o=>o.addEventListener('click',function(){ const correct=this.dataset.correct==='true'; const opts=this.parentElement.querySelectorAll('.opt'); opts.forEach(x=>x.style.pointerEvents='none'); const fb=document.getElementById('svFb'); if(correct){this.classList.add('correct'); fb.className='fb ok show'; fb.innerHTML='\u2713 '+T.correct;} else {this.classList.add('wrong'); opts.forEach(x=>{if(x.dataset.correct==='true') x.classList.add('correct');}); fb.className='fb no show'; fb.innerHTML=T.wrong+'<b>'+n.example.answer+'</b>';}})); }
+  };
+
+  renderRec = function(){
+    const ch = DATA.chapters[STATE.chapterIdx];
+    const n = ch.nodes[STATE.nodeIdx];
+    const mastered = ch.nodes.filter(x=>STATE.mastery[x.id]==='ok').length;
+    const weak = ch.nodes.filter(x=>STATE.mastery[x.id]==='wobble'||STATE.mastery[x.id]==='review');
+    document.getElementById('recTitle').textContent = `${T.practice} / ${n.title}`;
+    document.getElementById('recBody').innerHTML = `<div class="rec-block"><h4>${T.goal}</h4><p>${n.goal||n.concept}</p></div><div class="rec-block"><h4>${T.points}</h4><ul>${visibleChain(n).map(c=>`<li>${c.t}: ${typeLabel(c.type)}</li>`).join('')}</ul></div><div class="rec-block"><h4>${T.review}</h4>${weak.length?`<div class="rec-weak">${weak.map(w=>`<span>${w.title}</span>`).join('')}</div>`:'<p>'+T.mastered+'</p>'}</div><div class="rec-block"><h4>${T.source}</h4><p>${sourceState(n).label}</p></div><div class="rec-block"><h4>${T.mastered}</h4><p>${mastered} / ${ch.nodes.length}</p></div>`;
+  };
+})();
+
 renderAll();
 </script>
 </body>
