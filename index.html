@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>化学知识链课堂驾驶舱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ 设计 Tokens —— 实验室纸张×墨蓝学术×铜橙教学 ============ */
+:root{
+  --paper:        oklch(97.8% 0.006 85);
+  --paper-soft:   oklch(95.5% 0.008 85);
+  --surface:      oklch(99.6% 0.003 85);
+  --surface-2:    oklch(93% 0.010 85);
+  --line:         oklch(86% 0.012 85);
+  --line-strong:  oklch(72% 0.014 255);
+  --ink:          oklch(24% 0.025 260);
+  --ink-soft:     oklch(42% 0.020 260);
+  --ink-faint:    oklch(58% 0.015 260);
+  --ink-on-accent:oklch(99% 0.005 85);
+  --navy:         oklch(38% 0.105 255);
+  --navy-deep:    oklch(28% 0.085 258);
+  --navy-soft:    oklch(88% 0.035 255);
+  --navy-tint:    oklch(94% 0.020 255);
+  --copper:       oklch(64% 0.150 55);
+  --copper-deep:  oklch(52% 0.150 50);
+  --copper-soft:  oklch(90% 0.045 55);
+  --copper-tint:  oklch(95% 0.022 55);
+  --ok:           oklch(58% 0.130 150);
+  --ok-soft:      oklch(92% 0.040 150);
+  --wobble:       oklch(70% 0.135 70);
+  --wobble-soft:  oklch(93% 0.045 70);
+  --review:       oklch(56% 0.170 28);
+  --review-soft:  oklch(92% 0.040 28);
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, "Songti SC", serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow-1: 0 1px 2px oklch(24% 0.025 260 / 0.06), 0 1px 1px oklch(24% 0.025 260 / 0.04);
+  --shadow-2: 0 4px 16px -4px oklch(24% 0.025 260 / 0.12), 0 2px 6px -2px oklch(24% 0.025 260 / 0.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font-body);background:var(--paper);color:var(--ink);
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;font-feature-settings:"kern" 1, "tnum" 1;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+ul,ol{list-style:none}
+::selection{background:var(--copper-soft);color:var(--copper-deep)}
+
+/* ============ 化学表达规范渲染 —— 等宽对齐 ============ */
+.chem{font-family:var(--font-mono);font-feature-settings:"tnum" 1;font-variant-ligatures:none;letter-spacing:0.01em;white-space:nowrap;color:var(--navy-deep);font-weight:500}
+.equation{font-family:var(--font-mono);font-size:1.02rem;line-height:2.4;letter-spacing:0.01em;font-variant-ligatures:none;overflow-x:auto;padding:0.25rem 0;color:var(--ink)}
+.equation .arrow-cond{display:inline-block;margin:0 0.3em;color:var(--ink-soft);font-family:var(--font-body);font-size:0.82em;font-weight:600;vertical-align:middle}
+.unit{font-family:var(--font-mono);font-size:0.92em;white-space:nowrap;color:var(--ink-soft)}
+.pendtag{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-body);font-size:0.66rem;font-weight:700;color:var(--copper-deep);background:var(--copper-tint);border:1px solid var(--copper-soft);padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:0.5em;letter-spacing:0.04em;text-transform:uppercase}
+.pendtag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--copper)}
+
+/* ============ 顶部导航 ============ */
+.topbar{display:flex;align-items:center;gap:16px;padding:0 20px;height:62px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40;backdrop-filter:saturate(1.1)}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,var(--navy) 0%,var(--navy-deep) 100%);display:grid;place-items:center;font-family:var(--font-mono);font-weight:700;font-size:1.05rem;color:#fff;box-shadow:inset 0 1px 0 oklch(100% 0 0 / 0.15);position:relative}
+.brand .mark::after{content:"";position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--copper);box-shadow:0 0 6px var(--copper)}
+.brand .name{font-family:var(--font-display);font-weight:600;font-size:1.06rem;letter-spacing:-0.01em;line-height:1}
+
+/* 章节选择器 */
+.chapter-nav{display:flex;gap:5px;background:var(--surface-2);border-radius:10px;padding:3px;border:1px solid var(--line)}
+.chapter-nav button{padding:7px 13px;border-radius:7px;font-size:0.78rem;font-weight:600;color:var(--ink-soft);transition:all .15s ease;white-space:nowrap}
+.chapter-nav button:hover{color:var(--ink)}
+.chapter-nav button.active{background:var(--surface);color:var(--navy-deep);box-shadow:var(--shadow-1)}
+.chapter-nav button.active::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--copper);margin-right:6px;vertical-align:2px}
+
+.lesson-progress{flex:1;display:flex;align-items:center;gap:12px;min-width:0;justify-content:center}
+.lesson-progress .meta{font-size:0.74rem;color:var(--ink-faint);white-space:nowrap}
+.lesson-progress .meta b{color:var(--ink);font-weight:600}
+.bar{width:140px;height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--navy) 0%,var(--copper) 100%);border-radius:999px;transition:width .4s ease}
+
+.view-switch{display:flex;background:var(--surface-2);border-radius:999px;padding:3px;border:1px solid var(--line)}
+.view-switch button{padding:6px 13px;border-radius:999px;font-size:0.78rem;font-weight:600;color:var(--ink-soft);transition:all .18s ease;display:flex;align-items:center;gap:6px}
+.view-switch button .vi{width:14px;height:14px}
+.view-switch button.active{background:var(--surface);color:var(--navy-deep);box-shadow:var(--shadow-1)}
+.view-switch button.student.active{color:var(--copper-deep);background:var(--copper-tint)}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;font-size:0.82rem;font-weight:600;transition:all .16s ease;letter-spacing:0.01em}
+.btn-copper{background:var(--copper);color:#fff}
+.btn-copper:hover{background:var(--copper-deep)}
+.btn-ghost{color:var(--ink-soft);border:1px solid var(--line);background:var(--surface)}
+.btn-ghost:hover{background:var(--surface-2);color:var(--ink)}
+
+/* ============ 主布局 ============ */
+.app{display:grid;grid-template-columns:260px 1fr 300px;min-height:calc(100vh - 62px)}
+.app.student-mode{grid-template-columns:1fr}
+
+/* ============ 左栏：章节信息+知识链 ============ */
+.chain{background:var(--surface);border-right:1px solid var(--line);padding:16px 14px 28px;overflow-y:auto;position:sticky;top:62px;height:calc(100vh - 62px)}
+.chain-head{margin:0 6px 14px}
+.chain-head .book-tag{display:inline-block;font-size:0.66rem;font-weight:700;color:var(--navy);background:var(--navy-tint);padding:2px 8px;border-radius:5px;letter-spacing:0.04em;margin-bottom:7px}
+.chain-head h2{font-family:var(--font-display);font-size:1.05rem;font-weight:600;letter-spacing:-0.01em;line-height:1.25}
+.chain-head .summary{font-size:0.78rem;color:var(--ink-faint);margin-top:6px;line-height:1.5}
+
+.chain-list{position:relative;margin-top:6px}
+.chain-list::before{content:"";position:absolute;left:19px;top:14px;bottom:14px;width:2px;background:var(--line);border-radius:2px}
+.node{display:flex;gap:13px;padding:9px 8px;border-radius:10px;cursor:pointer;position:relative;transition:background .15s ease;margin-bottom:1px}
+.node:hover{background:var(--paper-soft)}
+.node .bullet{width:26px;height:26px;border-radius:50%;flex-shrink:0;background:var(--surface);border:2px solid var(--line-strong);display:grid;place-items:center;font-size:0.7rem;font-weight:700;font-family:var(--font-mono);color:var(--ink-soft);z-index:1;transition:all .18s ease}
+.node .info{min-width:0;padding-top:1px}
+.node .ttl{font-size:0.84rem;font-weight:600;color:var(--ink);line-height:1.3;letter-spacing:-0.005em}
+.node .tag{font-size:0.69rem;color:var(--ink-faint);margin-top:2px;font-weight:500}
+.node.active{background:var(--copper-tint)}
+.node.active .bullet{background:var(--copper);border-color:var(--copper-deep);color:#fff;box-shadow:0 0 0 2px var(--copper-soft)}
+.node.active .ttl{color:var(--copper-deep)}
+.node.active::before{content:"";position:absolute;right:6px;top:50%;transform:translateY(-50%);width:3px;height:16px;background:var(--copper);border-radius:2px}
+.node.done .bullet{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.node.wobble .bullet{background:var(--wobble-soft);border-color:var(--wobble);color:var(--wobble)}
+.node.review .bullet{background:var(--review-soft);border-color:var(--review);color:var(--review)}
+
+/* 章节内节点展开 —— 内联换行，最小化垂直占用 */
+.node-sub{margin-left:18px;padding:1px 6px 2px;border-left:2px dashed var(--line);margin-bottom:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
+.node-sub .sub-item{display:flex;align-items:center;gap:4px;padding:1px 6px;font-size:0.68rem;color:var(--ink-soft);border-radius:4px;cursor:pointer;transition:all .15s;line-height:1.1;white-space:nowrap;align-self:flex-start;flex-shrink:0}
+.node-sub .sub-item:hover{background:var(--paper-soft);color:var(--ink)}
+.node-sub .sub-item .si-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;border:1.5px solid var(--line-strong)}
+.node-sub .sub-item.core .si-dot{background:var(--navy-tint);border-color:var(--navy)}
+.node-sub .sub-item.typ-app .si-dot{background:var(--copper-tint);border-color:var(--copper)}
+.node-sub .sub-item.pre .si-dot{background:var(--surface);border-color:var(--ink-faint)}
+
+/* ============ 中栏：讲解区 ============ */
+.stage{padding:24px 40px 80px;max-width:1200px;margin:0 auto;overflow-y:auto;min-height:calc(100vh - 62px)}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:0.74rem;color:var(--ink-faint);margin-bottom:10px;font-weight:500;flex-wrap:wrap}
+.breadcrumb b{color:var(--navy);font-weight:600}
+.breadcrumb .sep{color:var(--line-strong)}
+
+.lecture-head{margin-bottom:6px}
+.lecture-head .num{display:inline-block;font-family:var(--font-mono);font-size:0.78rem;font-weight:700;color:var(--copper-deep);background:var(--copper-tint);padding:4px 10px;border-radius:6px;letter-spacing:0.05em;margin-bottom:10px}
+.lecture-head h1{font-family:var(--font-display);font-size:clamp(1.55rem,3vw,2rem);font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:var(--ink)}
+.lecture-head .sub{font-size:0.84rem;color:var(--ink-soft);margin-top:4px;font-weight:400}
+.lecture-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.meta-chip{display:inline-flex;align-items:center;gap:6px;font-size:0.72rem;font-weight:600;padding:4px 10px;border-radius:999px;letter-spacing:0.02em}
+.meta-chip.core{background:var(--navy-tint);color:var(--navy-deep);border:1px solid var(--navy-soft)}
+.meta-chip.time{background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--line)}
+.meta-chip .vi{width:12px;height:12px}
+
+.section{margin-top:28px}
+.section-title{display:flex;align-items:center;gap:9px;margin-bottom:13px;font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-faint)}
+.section-title .si{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--navy-tint);color:var(--navy)}
+.section-title .si svg{width:13px;height:13px}
+.section-title .ln{flex:1;height:1px;background:var(--line)}
+
+.lead{font-size:1rem;line-height:1.75;color:var(--ink);max-width:75ch}
+.lead .chem{color:var(--navy-deep);font-weight:500}
+
+.kcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow-1)}
+.kcard + .kcard{margin-top:14px}
+.kcard h3{font-family:var(--font-display);font-size:1.04rem;font-weight:600;margin-bottom:8px;color:var(--ink)}
+.kcard p{color:var(--ink);line-height:1.7;font-size:0.92rem}
+
+.chembox{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px 22px;margin:8px 0;border-left:3px solid var(--navy)}
+.chembox .cb-label{font-size:0.66rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.chembox .cb-label svg{width:13px;height:13px}
+.chemrow{display:flex;align-items:center;gap:20px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.chemrow:last-child{border-bottom:none}
+.chemrow .ck{font-size:0.72rem;color:var(--ink-faint);font-weight:600;min-width:110px;letter-spacing:0.02em;flex-shrink:0}
+.chemrow .cv{flex:1}
+.chemrow .cv .equation{font-size:0.95rem}
+.chemrow .cn{font-size:0.72rem;color:var(--ink-faint);margin-top:2px}
+
+.conclusion{background:linear-gradient(135deg,var(--navy-tint) 0%,var(--copper-tint) 100%);border:1px solid var(--navy-soft);border-radius:var(--radius);padding:18px 22px;margin-top:14px;position:relative}
+.conclusion::before{content:"结论";position:absolute;top:-9px;left:18px;background:var(--copper);color:#fff;font-size:0.64rem;font-weight:700;letter-spacing:0.1em;padding:3px 9px;border-radius:5px}
+.conclusion p{font-size:0.93rem;line-height:1.75;color:var(--ink);margin:0;padding:0}
+.conclusion p+p{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line)}
+.conclusion .chem{color:var(--navy-deep);font-weight:600}
+
+.example{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:12px}
+.example .ex-head{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--navy);color:var(--ink-on-accent)}
+.example .ex-head .badge{font-family:var(--font-mono);font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.18);padding:2px 7px;border-radius:5px;letter-spacing:0.05em}
+.example .ex-head .q{font-size:0.84rem;font-weight:600;flex:1}
+.example .ex-body{padding:16px 18px}
+.example .ex-body .qq{font-size:0.92rem;line-height:1.7;color:var(--ink);margin-bottom:12px;font-weight:500}
+.example .opts{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.example .opt{padding:9px 13px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);font-size:0.86rem;cursor:pointer;transition:all .15s;display:flex;gap:9px;align-items:flex-start}
+.example .opt:hover{border-color:var(--navy-soft)}
+.example .opt .oc{font-family:var(--font-mono);font-weight:700;color:var(--ink-soft);flex-shrink:0}
+.example .opt.revealed{cursor:default}
+.example .opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.example .opt.correct .oc{color:var(--ok)}
+.example .opt.wrong{border-color:var(--review);background:var(--review-soft)}
+.example .opt.wrong .oc{color:var(--review)}
+.steps{margin-top:10px;display:none}
+.steps.show{display:block}
+.step{display:flex;gap:12px;padding:9px 0;border-top:1px dashed var(--line)}
+.step:first-child{border-top:none}
+.step .sn{width:22px;height:22px;border-radius:50%;flex-shrink:0;background:var(--copper-tint);color:var(--copper-deep);font-family:var(--font-mono);font-size:0.72rem;font-weight:700;display:grid;place-items:center}
+.step .st{font-size:0.88rem;line-height:1.65;color:var(--ink)}
+.step .st b{color:var(--navy-deep)}
+
+.pitfall{display:flex;gap:13px;padding:13px 15px;background:var(--review-soft);border:1px solid var(--review);border-left:4px solid var(--review);border-radius:var(--radius-sm);margin-top:10px}
+.pitfall .pi{width:24px;height:24px;border-radius:50%;background:var(--review);color:#fff;flex-shrink:0;display:grid;place-items:center;font-weight:800;font-size:0.82rem}
+.pitfall .pt{flex:1}
+.pitfall .pt .h{font-size:0.78rem;font-weight:700;color:var(--review);margin-bottom:3px;letter-spacing:0.02em}
+.pitfall .pt .d{font-size:0.86rem;line-height:1.6;color:var(--ink)}
+.pitfall .pt .d .chem{color:var(--review);font-weight:600}
+
+.probe{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px;margin-top:9px;cursor:pointer;transition:all .16s ease}
+.probe:hover{border-color:var(--navy-soft);background:var(--navy-tint);transform:translateX(2px)}
+.probe .pq{font-size:0.88rem;color:var(--ink);font-weight:500;line-height:1.5}
+.probe .pq::before{content:"Q";font-family:var(--font-mono);font-size:0.68rem;font-weight:700;color:var(--copper-deep);background:var(--copper-tint);padding:1px 5px;border-radius:4px;margin-right:8px;vertical-align:1px}
+.probe .hint{font-size:0.76rem;color:var(--ink-soft);margin-top:6px;display:none;line-height:1.55;background:var(--paper);padding:9px 11px;border-radius:6px;border-left:2px solid var(--copper)}
+.probe .hint .chem{color:var(--navy-deep)}
+.probe.open .hint{display:block}
+
+/* ============ 知识节点详解卡片 ============ */
+.kp-grid{display:flex;flex-direction:column;gap:18px;margin-top:8px}
+.kp-card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
+.kp-card:hover{border-color:var(--navy-soft);box-shadow:var(--shadow-1)}
+.kp-card.kp-highlight{border-color:var(--copper);box-shadow:0 0 0 3px var(--copper-tint),var(--shadow-2)}
+.kp-head{display:flex;align-items:center;gap:10px;padding:13px 16px;background:linear-gradient(135deg,var(--navy-tint) 0%,var(--paper-soft) 100%);border-bottom:1px solid var(--line)}
+.kp-num{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:0.76rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-mono)}
+.kp-ttl{font-size:0.95rem;font-weight:700;color:var(--ink);flex:1;line-height:1.3}
+.kp-type{font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:5px;letter-spacing:0.04em;text-transform:uppercase;flex-shrink:0}
+.kp-type.core{background:var(--ok-soft);color:var(--ok)}
+.kp-type.typ-app{background:var(--copper-tint);color:var(--copper-deep)}
+.kp-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.kp-dim{border-left:2.5px solid var(--line);padding-left:12px}
+.kp-dim[data-dim="basics"]{border-left-color:var(--ok)}
+.kp-dim[data-dim="props"]{border-left-color:var(--navy-soft)}
+.kp-dim[data-dim="eqs"]{border-left-color:var(--review)}
+.kp-dim[data-dim="uses"]{border-left-color:var(--copper)}
+.kpd-label{font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:5px}
+.kpd-content p{font-size:0.86rem;line-height:1.7;color:var(--ink-soft);margin:0}
+.kpd-content p+p{margin-top:9px}
+.kp-prop{display:flex;flex-direction:column;gap:10px}
+.kpp-block b{display:block;font-size:0.78rem;font-weight:600;color:var(--ink);margin-bottom:3px}
+.kpp-block p{font-size:0.84rem;line-height:1.65;color:var(--ink-soft);margin:0}
+.kpp-block ul{list-style:none;padding:0;margin:0}
+.kpp-block ul li{position:relative;padding-left:16px;font-size:0.84rem;line-height:1.65;color:var(--ink-soft);margin-bottom:4px}
+.kpp-block ul li::before{content:'';position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--navy-soft)}
+.kp-eqs{display:flex;flex-direction:column;gap:7px}
+.ke-item{display:flex;align-items:baseline;gap:10px;padding:8px 11px;background:var(--paper);border-radius:8px;border:1px solid var(--line);transition:border-color .15s}
+.ke-item:hover{border-color:var(--navy-soft)}
+.ke-item .equation{font-size:0.88rem;font-family:var(--font-mono);font-weight:600;color:var(--navy-deep);white-space:normal}
+.ke-item .ken{font-size:0.74rem;color:var(--ink-faint);flex:1;text-align:right}
+.sub-item[data-anchor]{cursor:pointer;transition:all .15s}
+.sub-item[data-anchor]:hover{background:var(--navy-tint)!important;color:var(--navy-deep)!important;transform:translateX(3px)}
+@keyframes kpPulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px var(--copper-tint)}}
+
+/* ============ 随堂练习 ============ */
+.kp-quiz{margin-top:4px}
+.qq{background:var(--paper-soft);border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:10px;transition:border-color .2s}
+.qq-text{font-size:0.86rem;font-weight:600;color:var(--ink);margin-bottom:10px;line-height:1.55}
+.qq-img{margin-bottom:10px;text-align:center}
+.qq-img img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff;padding:6px}
+.qq-opts{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+.qq-opt{padding:7px 11px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);font-size:0.83rem;cursor:pointer;transition:all .15s;display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+.qq-opt:hover{border-color:var(--navy-soft)}
+.qq-opt .qo-letter{font-family:var(--font-mono);font-weight:700;color:var(--ink-soft);flex-shrink:0;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;font-size:0.71rem}
+.qq-opt.revealed{cursor:default}
+.qq-opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.qq-opt.correct .qo-letter{background:var(--ok);color:#fff;border-color:var(--ok)}
+.qq-opt.wrong{border-color:var(--review);background:var(--review-soft)}
+.qq-opt.wrong .qo-letter{background:var(--review);color:#fff;border-color:var(--review)}
+.qq-feedback{display:none;margin-top:8px;padding:9px 12px;background:var(--surface);border-radius:8px;border:1px solid var(--line);animation:fade .25s ease}
+.qq-feedback.show{display:block}
+.qf-result{font-size:0.81rem;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.qf-result.correct{color:var(--ok)}
+.qf-result.wrong{color:var(--review)}
+.qf-steps{font-size:0.79rem;color:var(--ink-soft);line-height:1.7}
+.qf-step{display:flex;gap:6px;margin-bottom:3px;padding-left:2px}
+.qfs-num{font-family:var(--font-mono);font-weight:600;color:var(--navy);flex-shrink:0;font-size:0.76rem}
+
+/* ============ 右栏 ============ */
+.aside{background:var(--surface);border-left:1px solid var(--line);padding:16px 15px;overflow-y:auto;position:sticky;top:62px;height:calc(100vh - 62px)}
+.aside-tabs{display:flex;gap:4px;background:var(--surface-2);border-radius:10px;padding:3px;margin-bottom:13px}
+.aside-tabs button{flex:1;padding:7px;border-radius:7px;font-size:0.76rem;font-weight:600;color:var(--ink-soft);transition:all .15s ease}
+.aside-tabs button.active{background:var(--surface);color:var(--navy-deep);box-shadow:var(--shadow-1)}
+.aside-panel{display:none}
+.aside-panel.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.source-ref{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 13px;margin-bottom:9px}
+.source-ref .src{display:flex;align-items:center;gap:7px;font-size:0.72rem;color:var(--ink-faint);font-weight:600;margin-bottom:6px}
+.source-ref .src .si{width:13px;height:13px;color:var(--navy)}
+.source-ref .src .pg{margin-left:auto;background:var(--navy-tint);color:var(--navy-deep);padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:0.68rem}
+.source-ref .ttl{font-size:0.82rem;font-weight:600;color:var(--ink);margin-bottom:4px;line-height:1.4}
+.source-ref .quote{font-size:0.78rem;color:var(--ink-soft);line-height:1.5;font-style:italic;border-left:2px solid var(--navy-soft);padding-left:9px}
+
+.mastery{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:11px}
+.mastery h4{font-size:0.76rem;font-weight:700;color:var(--ink);margin-bottom:10px}
+.mastery-opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.mopt{padding:9px 5px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);font-size:0.72rem;font-weight:600;color:var(--ink-soft);transition:all .15s ease;text-align:center;line-height:1.3}
+.mopt:hover{border-color:var(--ink-faint)}
+.mopt .mi{display:block;font-size:1.05rem;margin-bottom:2px}
+.mopt[data-st="ok"].on{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.mopt[data-st="wobble"].on{border-color:var(--wobble);background:var(--wobble-soft);color:var(--wobble)}
+.mopt[data-st="review"].on{border-color:var(--review);background:var(--review-soft);color:var(--review)}
+
+.pace-bar{display:flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px}
+.pace-bar .pc{font-size:0.72rem;color:var(--ink-faint);font-weight:600;white-space:nowrap}
+.pace-bar .pc b{color:var(--copper-deep);font-family:var(--font-mono)}
+.pace-bar .pbar{flex:1;height:5px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.pace-bar .pbar i{display:block;height:100%;background:var(--copper);border-radius:999px}
+
+.tool-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px;margin-bottom:11px}
+.tool-card h4{font-size:0.76rem;font-weight:700;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.tool-card h4 .ti{width:14px;height:14px;color:var(--copper-deep)}
+.tool-card .li{font-size:0.8rem;color:var(--ink-soft);line-height:1.55;padding:4px 0;border-bottom:1px dashed var(--line);display:flex;gap:7px}
+.tool-card .li:last-child{border-bottom:none}
+.tool-card .li .mk{color:var(--copper);font-weight:700;flex-shrink:0}
+
+/* ============ 学生视图 ============ */
+.student-view{display:none;max-width:780px;margin:0 auto;padding:40px 30px 80px}
+.app.student-mode .stage{display:none}
+.app.student-mode .chain{display:none}
+.app.student-mode .aside{display:none}
+.app.student-mode .student-view{display:block}
+.sv-head{text-align:center;margin-bottom:32px}
+.sv-head .kicker{font-family:var(--font-mono);font-size:0.72rem;font-weight:600;color:var(--copper-deep);letter-spacing:0.15em;margin-bottom:10px}
+.sv-head h1{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.4rem);font-weight:600;letter-spacing:-0.02em;line-height:1.15}
+.sv-head .desc{font-size:0.92rem;color:var(--ink-soft);margin-top:10px;max-width:48ch;margin-left:auto;margin-right:auto}
+.sv-section{margin-top:34px}
+.sv-section h2{font-family:var(--font-display);font-size:1.3rem;font-weight:600;display:flex;align-items:center;gap:11px;margin-bottom:14px;color:var(--ink)}
+.sv-section h2 .sn{font-family:var(--font-mono);font-size:0.82rem;font-weight:700;color:#fff;background:var(--copper);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+.sv-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow-1)}
+.sv-card p{font-size:0.98rem;line-height:1.85;color:var(--ink)}
+.sv-card .chem{color:var(--navy-deep);font-weight:600}
+.sv-key{background:linear-gradient(135deg,var(--copper-tint) 0%,var(--navy-tint) 100%);border:1px solid var(--copper-soft);border-radius:var(--radius);padding:20px 24px;margin-top:12px}
+.sv-key .lbl{font-size:0.7rem;font-weight:700;letter-spacing:0.1em;color:var(--copper-deep);text-transform:uppercase;margin-bottom:8px}
+.sv-key p{font-size:1.02rem;line-height:1.75;color:var(--ink);font-weight:500;margin:0;padding:0}
+.sv-key p+p{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.sv-example{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.sv-example .seh{padding:12px 18px;background:var(--navy);color:#fff;font-weight:600;font-size:0.88rem;display:flex;align-items:center;gap:8px}
+.sv-example .seb{padding:18px 20px}
+.sv-example .seb p{font-size:0.92rem;line-height:1.8;color:var(--ink)}
+.sv-quiz{background:var(--paper);border:2px dashed var(--copper-soft);border-radius:var(--radius);padding:18px 22px;margin-top:14px}
+.sv-quiz .ql{font-size:0.7rem;font-weight:700;letter-spacing:0.08em;color:var(--copper-deep);text-transform:uppercase;margin-bottom:9px}
+.sv-quiz .qq{font-size:0.96rem;color:var(--ink);line-height:1.7;margin-bottom:13px}
+.sv-quiz .opts{display:flex;flex-direction:column;gap:8px}
+.sv-quiz .opt{padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font-size:0.9rem;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px}
+.sv-quiz .opt:hover{border-color:var(--copper);background:var(--copper-tint)}
+.sv-quiz .opt .oc{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;font-family:var(--font-mono);font-size:0.76rem;font-weight:700;color:var(--ink-soft);flex-shrink:0}
+.sv-quiz .opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.sv-quiz .opt.correct .oc{background:var(--ok);color:#fff;border-color:var(--ok)}
+.sv-quiz .opt.wrong{border-color:var(--review);background:var(--review-soft)}
+.sv-quiz .opt.wrong .oc{background:var(--review);color:#fff;border-color:var(--review)}
+.sv-quiz .fb{display:none;margin-top:11px;padding:11px 13px;border-radius:8px;font-size:0.84rem;line-height:1.6}
+.sv-quiz .fb.show{display:block}
+.sv-quiz .fb.ok{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.sv-quiz .fb.no{background:var(--review-soft);color:var(--review);border:1px solid var(--review)}
+
+/* ============ 底部 dock ============ */
+.dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow-2);z-index:30}
+.dock button{padding:8px 13px;border-radius:999px;font-size:0.78rem;font-weight:600;color:var(--ink-soft);transition:all .15s ease;display:flex;align-items:center;gap:6px}
+.dock button:hover{background:var(--surface-2);color:var(--ink)}
+.dock button .di{width:15px;height:15px}
+.dock .sep{width:1px;height:20px;background:var(--line);margin:0 2px}
+.dock button.next{background:var(--navy);color:#fff}
+.dock button.next:hover{background:var(--navy-deep)}
+.app.student-mode .dock{display:none}
+
+/* ============ 模态 ============ */
+.modal-mask{position:fixed;inset:0;background:oklch(20% 0.025 260 / 0.45);backdrop-filter:blur(4px);z-index:60;display:none;align-items:center;justify-content:center;padding:24px;animation:fade .2s ease}
+.modal-mask.show{display:flex}
+.modal{background:var(--surface);border-radius:18px;max-width:620px;width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 20px 60px -10px oklch(20% 0.025 260 / 0.4)}
+.modal .mh{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal .mh h2{font-family:var(--font-display);font-size:1.22rem;font-weight:600}
+.modal .mb{padding:22px 24px}
+.modal .mf{padding:16px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--surface)}
+.rec-block{margin-bottom:18px}
+.rec-block h4{font-size:0.72rem;font-weight:700;color:var(--copper-deep);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px}
+.rec-block p,.rec-block li{font-size:0.88rem;line-height:1.7;color:var(--ink)}
+.rec-block ul{padding-left:18px}
+.rec-block ul li{margin-bottom:4px;list-style:disc}
+.rec-weak{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.rec-weak span{font-size:0.78rem;padding:4px 10px;border-radius:999px;background:var(--review-soft);color:var(--review);font-weight:600;border:1px solid var(--review)}
+
+/* ============ 响应式 ============ */
+@media (max-width:1100px){.app{grid-template-columns:240px 1fr}.aside{display:none}}
+@media (max-width:760px){.app{grid-template-columns:1fr}.chain{display:none}.stage{padding:20px 18px 80px}.topbar{padding:0 12px;gap:8px}.chapter-nav,.lesson-progress{display:none}}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;border:2px solid var(--surface)}
+::-webkit-scrollbar-thumb:hover{background:var(--line-strong)}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">化</div>
+    <div>
+      <div class="name">知识链课堂驾驶舱</div>
+    </div>
+  </div>
+  <nav class="chapter-nav" id="chapterNav"></nav>
+  <div class="lesson-progress">
+    <span class="meta" id="progressMeta">节点 <b>1 / 3</b></span>
+    <div class="bar"><i id="progressBar" style="width:33%"></i></div>
+  </div>
+  <div class="view-switch">
+    <button class="teacher active" data-view="teacher">
+      <svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7l10-4 10 4-10 4L2 7z"/><path d="M6 10v5c0 1 2.7 3 6 3s6-2 6-3v-5"/></svg>
+      老师
+    </button>
+    <button class="student" data-view="student">
+      <svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+      学生
+    </button>
+  </div>
+  <button class="btn btn-copper" id="recBtn">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+    课后记录
+  </button>
+</header>
+
+<!-- 主应用 -->
+<div class="app" id="app">
+  <aside class="chain" id="chainPanel"></aside>
+  <main class="stage" id="stage"></main>
+  <aside class="aside" id="asidePanel"></aside>
+  <section class="student-view" id="studentView"></section>
+</div>
+
+<!-- 底部 dock -->
+<div class="dock" id="dock">
+  <button class="prev" id="prevBtn">
+    <svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+    上一节点
+  </button>
+  <div class="sep"></div>
+  <button id="mOkBtn" title="标记已掌握"><svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--ok)"><path d="M5 13l4 4L19 7"/></svg>掌握</button>
+  <button id="mWobbleBtn" title="标记不稳定"><svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--wobble)"><path d="M5 12h4l2 5 4-10 2 5h2"/></svg>不稳</button>
+  <button id="mReviewBtn" title="标记需复习"><svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--review)"><path d="M12 9v4m0 4h.01"/><circle cx="12" cy="12" r="10"/></svg>复习</button>
+  <div class="sep"></div>
+  <button class="next" id="nextBtn">下一节点<svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></button>
+</div>
+
+<!-- 模态 -->
+<div class="modal-mask" id="recModal">
+  <div class="modal">
+    <div class="mh"><h2 id="recTitle">课后记录</h2><button class="btn btn-ghost" onclick="document.getElementById('recModal').classList.remove('show')">关闭</button></div>
+    <div class="mb" id="recBody"></div>
+    <div class="mf"><button class="btn btn-ghost" onclick="document.getElementById('recModal').classList.remove('show')">稍后</button><button class="btn btn-copper" onclick="document.getElementById('recModal').classList.remove('show')">保存到课表</button></div>
+  </div>
+</div>
+
+<script src="course-data.js"></script>
+<script>
+/* ============ 状态 ============ */
+const STATE = {
+  chapterIdx: 0,
+  nodeIdx: 0,
+  view: 'teacher',
+  asideTab: 'source',
+  mastery: {}  // nodeId -> 'ok'|'wobble'|'review'
+};
+
+const DATA = window.COURSE_DATA;
+
+/* ============ 渲染：章节导航 ============ */
+function renderChapterNav(){
+  const nav = document.getElementById('chapterNav');
+  nav.innerHTML = DATA.chapters.map((ch,i)=>`<button class="${i===STATE.chapterIdx?'active':''}" data-ci="${i}">${ch.title}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    STATE.chapterIdx = +b.dataset.ci;
+    STATE.nodeIdx = 0;
+    renderAll();
+  }));
+}
+
+/* ============ 渲染：左栏知识链 ============ */
+function renderChain(){
+  const ch = DATA.chapters[STATE.chapterIdx];
+  const panel = document.getElementById('chainPanel');
+  let html = `<div class="chain-head">
+    <span class="book-tag">${ch.book}</span>
+    <h2>${ch.title}</h2>
+    <div class="summary">${ch.summary}</div>
+  </div><div class="chain-list">`;
+  ch.nodes.forEach((n,i)=>{
+    const st = STATE.mastery[n.id];
+    const cls = i===STATE.nodeIdx?'active':(st?('done'===st?'done':st):'');
+    const tagTxt = i===STATE.nodeIdx?'讲解中':(st?({ok:'已掌握',wobble:'不稳定',review:'需复习'}[st]):`${n.lessons} · ${n.core?'核心':'常规'}`);
+    html += `<div class="node ${cls}" data-ni="${i}">
+      <div class="bullet">${i+1}</div>
+      <div class="info"><div class="ttl">${n.title}</div><div class="tag">${tagTxt}</div></div>
+    </div>`;
+    if(i===STATE.nodeIdx){
+      html += '<div class="node-sub">';
+      n.chain.forEach(c=>{
+        const dotCls = c.type==='core'?'core':(c.type==='app'?'typ-app':'pre');
+        html += `<div class="sub-item ${dotCls}" data-anchor="${c.id||''}"><span class="si-dot"></span>${c.t}</div>`;
+      });
+      html += '</div>';
+    }
+  });
+  html += '</div>';
+  panel.innerHTML = html;
+  panel.querySelectorAll('.node').forEach(b=>b.addEventListener('click',()=>{
+    STATE.nodeIdx = +b.dataset.ni;
+    renderAll();
+  }));
+  // 子节点锚点跳转
+  panel.querySelectorAll('.sub-item[data-anchor]').forEach(si=>{
+    si.style.cursor = 'pointer';
+    si.addEventListener('click',()=>{
+      const aid = si.dataset.anchor;
+      if(!aid) return;
+      const target = document.getElementById('kp-'+aid);
+      if(target){
+        target.scrollIntoView({behavior:'smooth',block:'start'});
+        target.classList.add('kp-highlight');
+        setTimeout(()=>target.classList.remove('kp-highlight'),2000);
+      }
+    });
+  });
+}
+
+/* ============ 渲染：中栏讲解区 ============ */
+function renderStage(){
+  const ch = DATA.chapters[STATE.chapterIdx];
+  const n = ch.nodes[STATE.nodeIdx];
+  const stage = document.getElementById('stage');
+  let html = `<div class="breadcrumb">
+    <b>${ch.book}</b><span class="sep">/</span><span>${ch.title}</span><span class="sep">/</span><b>${n.title}</b>
+  </div>
+  <div class="lecture-head">
+    <span class="num">${n.id}</span>
+    <h1>${n.title}</h1>
+    <div class="sub">${n.concept}</div>
+  </div>
+  <div class="lecture-meta">
+    <span class="meta-chip ${n.core?'core':'time'}"><svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l2.5 7H22l-6 4.5L18.5 22 12 17.5 5.5 22 8 13.5 2 9h7.5z"/></svg>${n.core?'核心知识点':'常规知识点'}</span>
+    <span class="meta-chip time"><svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${n.lessons}</span>
+    <span class="meta-chip time"><svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>${n.chain.length} 知识节点</span>
+  </div>`;
+
+  // 核心概念
+  html += `<div class="section"><div class="section-title"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6m11-11h-6M7 12H1"/></svg></span>核心概念</div>
+    <p class="lead">${n.concept}</p></div>`;
+
+  // 规范方程式
+  if(n.equations && n.equations.length){
+    html += `<div class="section"><div class="section-title"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M4 12h10M4 17h16"/></svg></span>规范方程式 · 来源已校对</div>
+      <div class="kcard"><h3>本节点核心方程式</h3>
+      <div class="chembox"><div class="cb-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>已对照教材原文核验</div>`;
+    n.equations.forEach(eq=>{
+      html += `<div class="chemrow"><span class="ck">${eq.label}</span><span class="cv"><div class="equation">${eq.eq}</div>${eq.note?`<div class="cn">${eq.note}</div>`:''}</span></div>`;
+    });
+    html += '</div></div>';
+  }
+
+  // 结论
+  if(n.conclusion){
+    const conclPs = n.conclusion.split('\n').filter(s=>s.trim()).map(s=>`<p>${s.trim()}</p>`).join('');
+    html += `<div class="section"><div class="section-title"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg></span>关键结论</div>
+      <div class="conclusion">${conclPs}</div></div>`;
+  }
+
+  // 例题
+  if(n.example){
+    const ex = n.example;
+    html += `<div class="section"><div class="section-title"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>典型例题</div>
+      <div class="example"><div class="ex-head"><span class="badge">例题</span><span class="q">${ex.q}</span></div>
+      <div class="ex-body">
+        <div class="opts">`;
+    ex.opts.forEach((o,idx)=>{
+      const letter = o.charAt(0);
+      const txt = o.substring(2);
+      const isCorrect = letter === ex.answer;
+      html += `<div class="opt" data-correct="${isCorrect}" data-letter="${letter}"><span class="oc">${letter}</span><span>${txt}</span></div>`;
+    });
+    html += `</div>
+      <div class="steps" id="exSteps">
+        ${ex.steps.map((s,i)=>`<div class="step"><div class="sn">${i+1}</div><div class="st">${s}</div></div>`).join('')}
+      </div>
+      <div style="margin-top:10px;font-size:0.8rem;color:var(--ink-faint)">正确答案：<b style="color:var(--ok);font-family:var(--font-mono);font-size:0.95rem">${ex.answer}</b></div>
+      </div></div></div>`;
+  }
+
+  // 易错点
+  if(n.pitfalls && n.pitfalls.length){
+    html += `<div class="section"><div class="section-title"><span class="si" style="background:var(--review-soft);color:var(--review)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>学生易错点</div>`;
+    n.pitfalls.forEach(p=>{
+      html += `<div class="pitfall"><div class="pi">!</div><div class="pt"><div class="h">${p.h}</div><div class="d">${p.d}</div></div></div>`;
+    });
+    html += '</div>';
+  }
+
+  // 追问
+  if(n.probes && n.probes.length){
+    html += `<div class="section"><div class="section-title"><span class="si" style="background:var(--copper-tint);color:var(--copper-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>课堂追问</div>`;
+    n.probes.forEach(p=>{
+      html += `<div class="probe"><div class="pq">${p.q}</div><div class="hint">${p.h}</div></div>`;
+    });
+    html += '</div>';
+  }
+
+  // 知识节点详解（四维度独立展开）
+  if(n.chain && n.chain.length && n.chain[0].basics){
+    html += `<div class="section"><div class="section-title"><span class="si" style="background:var(--copper-tint);color:var(--copper-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M4 12h10M4 17h16"/></svg></span>知识节点详解</div>
+      <div class="kp-grid">`;
+    n.chain.forEach((kp,idx)=>{
+      const dotCls = kp.type==='core'?'core':(kp.type==='app'?'typ-app':'pre');
+      const typeLabel = {core:'核心',app:'应用',pre:'前置'}[kp.type]||'';
+      // 性质内容处理
+      let propHtml = '';
+      if(kp.properties){
+        if(typeof kp.properties === 'string') propHtml = `<p>${kp.properties}</p>`;
+        else {
+          propHtml = '<div class="kp-prop">';
+          if(kp.properties.physical) propHtml += `<div class="kpp-block"><b>物理性质</b><p>${kp.properties.physical}</p></div>`;
+          if(kp.properties.chemical){
+            if(Array.isArray(kp.properties.chemical)){
+              propHtml += '<div class="kpp-block"><b>化学性质</b><ul>';
+              kp.properties.chemical.forEach(li=>propHtml+=`<li>${li}</li>`);
+              propHtml+='</ul></div>';
+            } else {
+              propHtml += `<div class="kpp-block"><b>化学性质</b><p>${kp.properties.chemical}</p></div>`;
+            }
+          }
+          propHtml += '</div>';
+        }
+      }
+      // 方程式列表
+      let eqHtml = '';
+      if(kp.equations && kp.equations.length){
+        eqHtml = '<div class="kp-eqs">';
+        kp.equations.forEach(e=>{
+          eqHtml += `<div class="ke-item"><span class="equation">${e.eq}</span>${e.note?`<span class="ken">${e.note}</span>`:''}</div>`;
+        });
+        eqHtml += '</div>';
+      }
+
+      html += `<div class="kp-card" id="kp-${kp.id}">
+        <div class="kp-head"><span class="kp-num">${idx+1}</span><span class="kp-ttl">${kp.t}</span><span class="kp-type ${dotCls}">${typeLabel}</span></div>
+        <div class="kp-body">
+          ${kp.basics ? `<div class="kp-dim" data-dim="basics"><div class="kpd-label">📘 基础知识</div><div class="kpd-content">${kp.basics.split('\\n').filter(s=>s.trim()).map(s=>`<p>${s.trim()}</p>`).join('')}</div></div>` : ''}
+          ${propHtml ? `<div class="kp-dim" data-dim="props"><div class="kpd-label">🔬 性质</div><div class="kpd-content">${propHtml}</div></div>` : ''}
+          ${eqHtml ? `<div class="kp-dim" data-dim="eqs"><div class="kpd-label">⚗️ 方程式</div><div class="kpd-content">${eqHtml}</div></div>` : ''}
+          ${kp.uses ? `<div class="kp-dim" data-dim="uses"><div class="kpd-label">💡 用途</div><div class="kpd-content"><p>${kp.uses}</p></div></div>` : ''}
+          ${kp.quiz && kp.quiz.length ? `<div class="kp-dim" data-dim="quiz"><div class="kpd-label">📝 随堂练习</div><div class="kpd-content"><div class="kp-quiz">` + kp.quiz.map((q, qi) => `
+  <div class="qq">
+    <div class="qq-text">${qi+1}. ${q.q}</div>
+    ${q.img ? `<div class="qq-img"><img src="${q.img}" alt="实验装置图" /></div>` : ''}
+    <div class="qq-opts">
+      ${q.opts.map((o, oi) => {
+        const letter = o.charAt(0);
+        const isCorrect = letter === q.answer;
+        const txt = o.substring(2);
+        return `<div class="qq-opt" data-correct="${isCorrect}" data-letter="${letter}"><span class="qo-letter">${letter}</span><span class="qo-text">${txt}</span></div>`;
+      }).join('')}
+    </div>
+    <div class="qq-feedback">
+      <div class="qf-result"></div>
+      <div class="qf-steps">${q.steps.map((s, i) => `<div class="qf-step"><span class="qfs-num">${i+1}</span><span class="qfs-text">${s}</span></div>`).join('')}</div>
+    </div>
+  </div>
+`).join('') + `</div></div>` : ''}
+        </div>
+      </div>`;
+    });
+    html += '</div></div>';
+  }
+
+  stage.innerHTML = html;
+  // 绑定例题点击
+  stage.querySelectorAll('.example .opt').forEach(o=>o.addEventListener('click',function(){
+    const correct = this.dataset.correct==='true';
+    const opts = this.parentElement.querySelectorAll('.opt');
+    opts.forEach(x=>x.classList.add('revealed'));
+    if(correct){ this.classList.add('correct'); }
+    else { this.classList.add('wrong'); opts.forEach(x=>{ if(x.dataset.correct==='true') x.classList.add('correct'); }); }
+    document.getElementById('exSteps').classList.add('show');
+  }));
+  // 绑定追问展开
+  stage.querySelectorAll('.probe').forEach(p=>p.addEventListener('click',()=>p.classList.toggle('open')));
+  // 绑定随堂练习选项点击
+  stage.querySelectorAll('.kp-quiz .qq-opt').forEach(o=>o.addEventListener('click',function(){
+    if(this.classList.contains('revealed')) return;
+    const correct = this.dataset.correct === 'true';
+    const qq = this.closest('.qq');
+    const opts = qq.querySelectorAll('.qq-opt');
+    opts.forEach(x=>{ x.classList.add('revealed'); if(x.dataset.correct==='true') x.classList.add('correct'); });
+    if(!correct) this.classList.add('wrong');
+    const fb = qq.querySelector('.qq-feedback');
+    fb.classList.add('show');
+    const result = fb.querySelector('.qf-result');
+    result.innerHTML = correct ? '✓ 回答正确！' : '✗ 回答错误。正确答案：<b>' + this.dataset.letter + '</b>';
+    result.className = 'qf-result ' + (correct ? 'correct' : 'wrong');
+  }));
+}
+
+/* ============ 渲染：右栏 ============ */
+function renderAside(){
+  const ch = DATA.chapters[STATE.chapterIdx];
+  const n = ch.nodes[STATE.nodeIdx];
+  const aside = document.getElementById('asidePanel');
+  let html = `<div class="aside-tabs"><button class="${STATE.asideTab==='source'?'active':''}" data-at="source">原文对照</button><button class="${STATE.asideTab==='tools'?'active':''}" data-at="tools">备课工具</button></div>`;
+  if(STATE.asideTab==='source'){
+    html += `<div class="pace-bar"><span class="pc">课堂节奏 <b>${n.lessons}</b></span><div class="pbar"><i style="width:42%"></i></div><span class="pc"><b>5′</b>剩</span></div>`;
+    n.source.forEach((s,i)=>{
+      const src = s.split(' ')[0];
+      const title = s;
+      const types = {'导学案':'课时导学','知识清单':'考点梳理','热点题型':'题型归类'};
+      const type = types[src] || '参考资料';
+      html += `<div class="source-ref"><div class="src"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>${type}<span class="pg">${i+1}/${n.source.length}</span></div><div class="ttl">${title}</div><div class="quote">${n.concept.substring(0,60)}…</div></div>`;
+    });
+    const st = STATE.mastery[n.id]||'';
+    html += `<div class="mastery"><h4>本节点掌握标记</h4><div class="mastery-opts">
+      <button class="mopt ${st==='ok'?'on':''}" data-st="ok"><span class="mi">✓</span>已掌握</button>
+      <button class="mopt ${st==='wobble'?'on':''}" data-st="wobble"><span class="mi">~</span>不稳定</button>
+      <button class="mopt ${st==='review'?'on':''}" data-st="review"><span class="mi">!</span>需复习</button>
+    </div><div style="margin-top:10px;font-size:0.74rem;color:var(--ink-faint);line-height:1.5">标记将进入课后记录，用于下节复习建议。</div></div>`;
+  } else {
+    html += `<div class="tool-card"><h4><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>知识链节点</h4>`;
+    n.chain.forEach((c,i)=>{
+      const ttxt = {core:'核心',app:'应用',pre:'前置'}[c.type]||'';
+      html += `<div class="li"><span class="mk">${i+1}.</span>${c.t} <span style="color:var(--ink-faint);margin-left:auto;font-size:0.72rem">${ttxt}</span></div>`;
+    });
+    html += '</div>';
+    html += `<div class="tool-card"><h4><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>建议节奏</h4>
+      <div class="li"><span class="mk">·</span>概念引入 <b>3′</b></div>
+      <div class="li"><span class="mk">·</span>方程式拆解 <b>5′</b></div>
+      <div class="li"><span class="mk">·</span>例题精讲 <b>4′</b></div>
+      <div class="li"><span class="mk">·</span>追问互动 <b>2′</b></div></div>`;
+    html += `<div class="tool-card"><h4><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>AI 备课建议 <span class="pendtag" style="margin-left:auto">待校对</span></h4>
+      <div class="li"><span class="mk">·</span>建议从实验现象引入本节点</div>
+      <div class="li"><span class="mk">·</span>若学生在方程式书写卡顿，回讲前置</div>
+      <div class="li"><span class="mk">·</span>可补充一道变式题巩固</div></div>`;
+  }
+  aside.innerHTML = html;
+  aside.querySelectorAll('.aside-tabs button').forEach(b=>b.addEventListener('click',()=>{STATE.asideTab=b.dataset.at;renderAside();}));
+  aside.querySelectorAll('.mopt').forEach(b=>b.addEventListener('click',()=>{
+    const n0 = DATA.chapters[STATE.chapterIdx].nodes[STATE.nodeIdx];
+    STATE.mastery[n0.id] = b.dataset.st;
+    renderChain(); renderAside();
+  }));
+}
+
+/* ============ 渲染：学生视图 ============ */
+function renderStudent(){
+  const ch = DATA.chapters[STATE.chapterIdx];
+  const n = ch.nodes[STATE.nodeIdx];
+  const sv = document.getElementById('studentView');
+  let html = `<div class="sv-head"><div class="kicker">${n.id} · ${ch.title}</div><h1>${n.title}</h1><div class="desc">${n.concept}</div></div>`;
+  // 1. 发生了什么
+  html += `<div class="sv-section"><h2><span class="sn">1</span>核心概念</h2><div class="sv-card"><p>${n.concept}</p></div></div>`;
+  // 2. 方程式
+  if(n.equations && n.equations.length){
+    html += `<div class="sv-section"><h2><span class="sn">2</span>规范方程式</h2><div class="sv-card">`;
+    n.equations.slice(0,4).forEach(eq=>{
+      html += `<div style="margin:8px 0;padding:8px 12px;background:var(--paper);border-radius:8px;border-left:3px solid var(--navy)"><div style="font-size:0.72rem;color:var(--ink-faint);font-weight:600;margin-bottom:4px">${eq.label}</div><div class="equation" style="font-size:1rem">${eq.eq}</div>${eq.note?`<div style="font-size:0.74rem;color:var(--ink-faint);margin-top:3px">${eq.note}</div>`:''}</div>`;
+    });
+    html += '</div></div>';
+  }
+  // 3. 结论
+  if(n.conclusion){
+    const conclPsSv = n.conclusion.split('\n').filter(s=>s.trim()).map(s=>`<p>${s.trim()}</p>`).join('');
+    html += `<div class="sv-section"><h2><span class="sn">3</span>关键结论</h2><div class="sv-key"><div class="lbl">记住这个</div>${conclPsSv}</div></div>`;
+  }
+  // 4. 练习
+  if(n.example){
+    const ex = n.example;
+    html += `<div class="sv-section"><h2><span class="sn">4</span>小试一下</h2><div class="sv-quiz" id="svQuiz"><div class="ql">即时练习</div><div class="qq">${ex.q}</div><div class="opts">`;
+    ex.opts.forEach(o=>{
+      const letter = o.charAt(0), txt = o.substring(2), isCorrect = letter===ex.answer;
+      html += `<div class="opt" data-correct="${isCorrect}"><span class="oc">${letter}</span><span>${txt}</span></div>`;
+    });
+    html += `</div><div class="fb" id="svFb"></div></div></div>`;
+  }
+  sv.innerHTML = html;
+  // 绑定学生练习
+  if(n.example){
+    sv.querySelectorAll('#svQuiz .opt').forEach(o=>o.addEventListener('click',function(){
+      const correct = this.dataset.correct==='true';
+      const opts = this.parentElement.querySelectorAll('.opt');
+      opts.forEach(x=>x.style.pointerEvents='none');
+      const fb = document.getElementById('svFb');
+      if(correct){
+        this.classList.add('correct');
+        fb.className='fb ok show';
+        fb.innerHTML='✓ 正确！思路清晰，继续推进下一个知识节点。';
+      } else {
+        this.classList.add('wrong');
+        opts.forEach(x=>{if(x.dataset.correct==='true') x.classList.add('correct');});
+        fb.className='fb no show';
+        const ex = DATA.chapters[STATE.chapterIdx].nodes[STATE.nodeIdx].example;
+        fb.innerHTML = '再想想。正确答案是 <b>'+ex.answer+'</b>。'+(ex.steps[0]||'');
+      }
+    }));
+  }
+}
+
+/* ============ 渲染：进度 ============ */
+function renderProgress(){
+  const ch = DATA.chapters[STATE.chapterIdx];
+  const total = ch.nodes.length;
+  const cur = STATE.nodeIdx + 1;
+  document.getElementById('progressMeta').innerHTML = `节点 <b>${cur} / ${total}</b>`;
+  document.getElementById('progressBar').style.width = (cur/total*100)+'%';
+}
+
+/* ============ 课后记录 ============ */
+function renderRec(){
+  const ch = DATA.chapters[STATE.chapterIdx];
+  const n = ch.nodes[STATE.nodeIdx];
+  const mastered = ch.nodes.filter(x=>STATE.mastery[x.id]==='ok').length;
+  const weak = ch.nodes.filter(x=>STATE.mastery[x.id]==='wobble'||STATE.mastery[x.id]==='review');
+  document.getElementById('recTitle').textContent = `课后记录 · ${n.title}`;
+  document.getElementById('recBody').innerHTML = `
+    <div class="rec-block"><h4>本节讲解内容</h4><p>${n.concept}</p></div>
+    <div class="rec-block"><h4>知识链节点</h4><ul>${n.chain.map(c=>`<li>${c.t}（${{core:'核心',app:'应用',pre:'前置'}[c.type]}）</li>`).join('')}</ul></div>
+    <div class="rec-block"><h4>学生薄弱点</h4>${weak.length?`<div class="rec-weak">${weak.map(w=>`<span>${w.title}</span>`).join('')}</div>`:'<p>本章节暂无标记薄弱点</p>'}</div>
+    <div class="rec-block"><h4>下节复习建议</h4><ul><li>回顾 ${n.title} 中的方程式书写规范</li><li>${n.pitfalls && n.pitfalls[0]?'重点强调：'+n.pitfalls[0].h:'注意化学表达规范性'}</li><li>${STATE.nodeIdx<ch.nodes.length-1?'进入下一节点：'+ch.nodes[STATE.nodeIdx+1].title:'本章节知识链已完整'}</li></ul></div>
+    <div class="rec-block"><h4>掌握状态汇总</h4><p>已掌握 ${mastered} 节点 · 不稳定/需复习 ${weak.length} 节点 · 共 ${ch.nodes.length} 节点</p></div>`;
+}
+
+/* ============ 全量渲染 ============ */
+function renderAll(){
+  renderChapterNav();
+  renderChain();
+  renderStage();
+  renderAside();
+  renderStudent();
+  renderProgress();
+}
+
+/* ============ 事件绑定 ============ */
+document.querySelectorAll('.view-switch button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.view-switch button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  STATE.view = b.dataset.view;
+  document.getElementById('app').classList.toggle('student-mode', STATE.view==='student');
+}));
+document.getElementById('prevBtn').addEventListener('click',()=>{if(STATE.nodeIdx>0){STATE.nodeIdx--;renderAll();}});
+document.getElementById('nextBtn').addEventListener('click',()=>{const ch=DATA.chapters[STATE.chapterIdx];if(STATE.nodeIdx<ch.nodes.length-1){STATE.nodeIdx++;renderAll();}});
+document.getElementById('mOkBtn').addEventListener('click',()=>{const n=DATA.chapters[STATE.chapterIdx].nodes[STATE.nodeIdx];STATE.mastery[n.id]='ok';renderChain();renderAside();});
+document.getElementById('mWobbleBtn').addEventListener('click',()=>{const n=DATA.chapters[STATE.chapterIdx].nodes[STATE.nodeIdx];STATE.mastery[n.id]='wobble';renderChain();renderAside();});
+document.getElementById('mReviewBtn').addEventListener('click',()=>{const n=DATA.chapters[STATE.chapterIdx].nodes[STATE.nodeIdx];STATE.mastery[n.id]='review';renderChain();renderAside();});
+document.getElementById('recBtn').addEventListener('click',()=>{renderRec();document.getElementById('recModal').classList.add('show');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('recModal').classList.remove('show');if(e.key==='ArrowLeft'&&STATE.nodeIdx>0){STATE.nodeIdx--;renderAll();}if(e.key==='ArrowRight'){const ch=DATA.chapters[STATE.chapterIdx];if(STATE.nodeIdx<ch.nodes.length-1){STATE.nodeIdx++;renderAll();}}});
+
+/* ============ 启动 ============ */
+renderAll();
+</script>
+</body>
+</html>
